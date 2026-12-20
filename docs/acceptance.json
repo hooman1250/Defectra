@@ -1,0 +1,109 @@
+{
+  "requirements": [
+    {
+      "id": "session",
+      "target": "api",
+      "required": true,
+      "description": "Refresh rotation, logout, password changes and inactive accounts are enforced."
+    },
+    {
+      "id": "project-issue",
+      "target": "web",
+      "required": true,
+      "description": "An administrator saves a project, issue, comment and state change and reads them after reload."
+    },
+    {
+      "id": "permissions",
+      "target": "api",
+      "required": true,
+      "description": "Unauthorized issuers, dashboard readers and bystanders cannot read or change private records."
+    },
+    {
+      "id": "reports",
+      "target": "api",
+      "required": true,
+      "description": "Aggregates match visible records and intersect filters."
+    },
+    {
+      "id": "grid",
+      "target": "web",
+      "required": true,
+      "description": "All widget types render and drag and resize persist through HTTP saves and reloads."
+    },
+    {
+      "id": "admin",
+      "target": "web",
+      "required": true,
+      "description": "Account creation, project grant, user isolation, team, group and role management are exercised."
+    },
+    {
+      "id": "compose",
+      "target": "deployment",
+      "required": true,
+      "description": "The supplied Compose stack boots and serves the application."
+    }
+  ],
+  "results": [
+    {
+      "id": "session",
+      "target": "api",
+      "status": "PASS",
+      "method": "Django test runner",
+      "evidence": "backend/accounts/tests.py and docs/VERIFICATION.md",
+      "exit_code": 0,
+      "environment": "macOS arm64, Django 5.2.20, PostgreSQL 17"
+    },
+    {
+      "id": "project-issue",
+      "target": "web",
+      "status": "PASS",
+      "method": "Headless Chrome on compiled client",
+      "evidence": "frontend/e2e/workspace.spec.ts journeys 1 and 5",
+      "exit_code": 0,
+      "environment": "macOS arm64, headless Chrome, Vite preview and Django"
+    },
+    {
+      "id": "permissions",
+      "target": "api",
+      "status": "PASS",
+      "method": "Django test runner",
+      "evidence": "backend/boards/tests.py, backend/issues/tests.py and backend/activity/tests.py",
+      "exit_code": 0,
+      "environment": "macOS arm64, Django 5.2.20, PostgreSQL 17"
+    },
+    {
+      "id": "reports",
+      "target": "api",
+      "status": "PASS",
+      "method": "PostgreSQL assertions",
+      "evidence": "backend/reports/tests.py",
+      "exit_code": 0,
+      "environment": "macOS arm64, Django 5.2.20, PostgreSQL 17"
+    },
+    {
+      "id": "grid",
+      "target": "web",
+      "status": "PASS",
+      "method": "Headless Chrome on compiled client",
+      "evidence": "frontend/e2e/workspace.spec.ts journeys 1 and 2",
+      "exit_code": 0,
+      "environment": "macOS arm64, headless Chrome, Vite preview and Django"
+    },
+    {
+      "id": "admin",
+      "target": "web",
+      "status": "PASS",
+      "method": "Headless Chrome on compiled client",
+      "evidence": "frontend/e2e/workspace.spec.ts journeys 1, 3 and 4",
+      "exit_code": 0,
+      "environment": "macOS arm64, headless Chrome, Vite preview and Django"
+    },
+    {
+      "id": "compose",
+      "target": "deployment",
+      "status": "BLOCKED",
+      "reason": "No Docker or Compose executable installed. Static YAML and path checks only.",
+      "environment": "macOS arm64, Docker CLI absent"
+    }
+  ]
+}

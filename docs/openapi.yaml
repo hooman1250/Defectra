@@ -1,0 +1,3916 @@
+openapi: 3.0.3
+info:
+  title: Defectra API
+  version: '1.0'
+paths:
+  /api/activity/:
+    get:
+      operationId: activity_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - activity
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEntryList'
+          description: ''
+  /api/activity/{id}/:
+    get:
+      operationId: activity_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this activity log.
+        required: true
+      tags:
+      - activity
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+          description: ''
+  /api/auth/avatar/:
+    get:
+      operationId: auth_avatar_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/auth/confirm/:
+    post:
+      operationId: auth_confirm_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetConfirmRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      parameters:
+      - in: header
+        name: X-Defectra
+        schema:
+          type: string
+          enum:
+          - web
+          default: web
+        required: true
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      parameters:
+      - in: header
+        name: X-Defectra
+        schema:
+          type: string
+          enum:
+          - web
+          default: web
+        required: true
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    put:
+      operationId: auth_me_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      parameters:
+      - in: header
+        name: X-Defectra
+        schema:
+          type: string
+          enum:
+          - web
+          default: web
+        required: true
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Access'
+          description: ''
+  /api/auth/reset/:
+    post:
+      operationId: auth_reset_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/dashboards/:
+    get:
+      operationId: dashboards_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - dashboards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBoardList'
+          description: ''
+    post:
+      operationId: dashboards_create
+      tags:
+      - dashboards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+  /api/dashboards/{id}/:
+    get:
+      operationId: dashboards_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this dashboard.
+        required: true
+      tags:
+      - dashboards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+    put:
+      operationId: dashboards_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this dashboard.
+        required: true
+      tags:
+      - dashboards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BoardRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+    patch:
+      operationId: dashboards_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this dashboard.
+        required: true
+      tags:
+      - dashboards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBoardRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBoardRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBoardRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+    delete:
+      operationId: dashboards_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this dashboard.
+        required: true
+      tags:
+      - dashboards
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/dashboards/{id}/duplicate/:
+    post:
+      operationId: dashboards_duplicate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this dashboard.
+        required: true
+      tags:
+      - dashboards
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+          description: ''
+  /api/dashboards/{id}/people/:
+    get:
+      operationId: dashboards_people_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this dashboard.
+        required: true
+      tags:
+      - dashboards
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+          description: ''
+  /api/groups/:
+    get:
+      operationId: groups_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - groups
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGroupList'
+          description: ''
+    post:
+      operationId: groups_create
+      tags:
+      - groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/groups/{id}/:
+    get:
+      operationId: groups_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this group.
+        required: true
+      tags:
+      - groups
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+    put:
+      operationId: groups_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this group.
+        required: true
+      tags:
+      - groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GroupRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+    patch:
+      operationId: groups_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this group.
+        required: true
+      tags:
+      - groups
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGroupRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          description: ''
+  /api/issues/:
+    get:
+      operationId: issues_list
+      parameters:
+      - in: query
+        name: assignee
+        schema:
+          type: integer
+      - in: query
+        name: labels__name
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: priority
+        schema:
+          type: string
+          enum:
+          - High
+          - Highest
+          - Low
+          - Lowest
+          - Medium
+        description: |-
+          * `Lowest` - Lowest
+          * `Low` - Low
+          * `Medium` - Medium
+          * `High` - High
+          * `Highest` - Highest
+      - in: query
+        name: project
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: reporter
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: severity
+        schema:
+          type: string
+          enum:
+          - Critical
+          - Major
+          - Minor
+          - Moderate
+          - Trivial
+        description: |-
+          * `Critical` - Critical
+          * `Major` - Major
+          * `Moderate` - Moderate
+          * `Minor` - Minor
+          * `Trivial` - Trivial
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - Closed
+          - In Progress
+          - In Review
+          - Open
+          - Rejected
+          - Reopened
+          - Resolved
+        description: |-
+          * `Open` - Open
+          * `In Progress` - In Progress
+          * `In Review` - In Review
+          * `Resolved` - Resolved
+          * `Closed` - Closed
+          * `Reopened` - Reopened
+          * `Rejected` - Rejected
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - Bug
+          - Feature Request
+          - Improvement
+          - Task
+        description: |-
+          * `Bug` - Bug
+          * `Task` - Task
+          * `Improvement` - Improvement
+          * `Feature Request` - Feature Request
+      tags:
+      - issues
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIssueList'
+          description: ''
+    post:
+      operationId: issues_create
+      tags:
+      - issues
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+  /api/issues/{key}/:
+    get:
+      operationId: issues_retrieve
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          description: ''
+    put:
+      operationId: issues_update
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IssueRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+    patch:
+      operationId: issues_partial_update
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+    delete:
+      operationId: issues_destroy
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/issues/{key}/attachments/:
+    post:
+      operationId: issues_attachments_create
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttachmentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttachmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttachmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attachment'
+          description: ''
+  /api/issues/{key}/comments/:
+    post:
+      operationId: issues_comments_create
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/issues/{key}/files/{file_id}/:
+    get:
+      operationId: issues_files_retrieve
+      parameters:
+      - in: path
+        name: file_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/issues/{key}/links/:
+    post:
+      operationId: issues_links_create
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - issues
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinkRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+          description: ''
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: read
+        schema:
+          type: boolean
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAlertList'
+          description: ''
+  /api/notifications/{id}/:
+    put:
+      operationId: notifications_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this notification.
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AlertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AlertRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+          description: ''
+    patch:
+      operationId: notifications_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this notification.
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAlertRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAlertRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAlertRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+          description: ''
+  /api/participants/:
+    get:
+      operationId: participants_list
+      tags:
+      - participants
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Participant'
+          description: ''
+  /api/projects/:
+    get:
+      operationId: projects_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: owner
+        schema:
+          type: integer
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: priority
+        schema:
+          type: string
+          enum:
+          - High
+          - Highest
+          - Low
+          - Lowest
+          - Medium
+        description: |-
+          * `Lowest` - Lowest
+          * `Low` - Low
+          * `Medium` - Medium
+          * `High` - High
+          * `Highest` - Highest
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - Active
+          - Archived
+          - Completed
+          - On hold
+          - Planned
+        description: |-
+          * `Planned` - Planned
+          * `Active` - Active
+          * `On hold` - On hold
+          * `Completed` - Completed
+          * `Archived` - Archived
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjectList'
+          description: ''
+    post:
+      operationId: projects_create
+      tags:
+      - projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+  /api/projects/{id}/:
+    get:
+      operationId: projects_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+    put:
+      operationId: projects_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+    patch:
+      operationId: projects_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProjectRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+          description: ''
+    delete:
+      operationId: projects_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/projects/{id}/members/:
+    get:
+      operationId: projects_members_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+    post:
+      operationId: projects_members_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MemberRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/projects/{id}/members/{member}/:
+    delete:
+      operationId: projects_members_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      - in: path
+        name: member
+        schema:
+          type: string
+        required: true
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/projects/{id}/people/:
+    get:
+      operationId: projects_people_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+          description: ''
+  /api/projects/{id}/statistics/:
+    get:
+      operationId: projects_statistics_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this project.
+        required: true
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/projects/directory/:
+    get:
+      operationId: projects_directory_retrieve
+      tags:
+      - projects
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/query/:
+    post:
+      operationId: query_create
+      tags:
+      - query
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetQueryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WidgetQueryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WidgetQueryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Point'
+          description: ''
+  /api/reports/:
+    get:
+      operationId: reports_retrieve
+      parameters:
+      - in: query
+        name: assignee
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: overview
+        schema:
+          type: boolean
+      - in: query
+        name: priority
+        schema:
+          enum:
+          - Lowest
+          - Low
+          - Medium
+          - High
+          - Highest
+          type: string
+          minLength: 1
+        description: |-
+          * `Lowest` - Lowest
+          * `Low` - Low
+          * `Medium` - Medium
+          * `High` - High
+          * `Highest` - Highest
+      - in: query
+        name: project
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: reporter
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: severity
+        schema:
+          enum:
+          - Critical
+          - Major
+          - Moderate
+          - Minor
+          - Trivial
+          type: string
+          minLength: 1
+        description: |-
+          * `Critical` - Critical
+          * `Major` - Major
+          * `Moderate` - Moderate
+          * `Minor` - Minor
+          * `Trivial` - Trivial
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: status
+        schema:
+          enum:
+          - Open
+          - In Progress
+          - In Review
+          - Resolved
+          - Closed
+          - Reopened
+          - Rejected
+          type: string
+          minLength: 1
+        description: |-
+          * `Open` - Open
+          * `In Progress` - In Progress
+          * `In Review` - In Review
+          * `Resolved` - Resolved
+          * `Closed` - Closed
+          * `Reopened` - Reopened
+          * `Rejected` - Rejected
+      - in: query
+        name: type
+        schema:
+          enum:
+          - Bug
+          - Task
+          - Improvement
+          - Feature Request
+          type: string
+          minLength: 1
+        description: |-
+          * `Bug` - Bug
+          * `Task` - Task
+          * `Improvement` - Improvement
+          * `Feature Request` - Feature Request
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/roles/:
+    get:
+      operationId: roles_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - roles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoleList'
+          description: ''
+    post:
+      operationId: roles_create
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+  /api/roles/{id}/:
+    get:
+      operationId: roles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this role.
+        required: true
+      tags:
+      - roles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    put:
+      operationId: roles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this role.
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    patch:
+      operationId: roles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this role.
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+  /api/roles/catalog/:
+    get:
+      operationId: roles_catalog_retrieve
+      tags:
+      - roles
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+          description: ''
+  /api/teams/:
+    get:
+      operationId: teams_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - teams
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTeamList'
+          description: ''
+    post:
+      operationId: teams_create
+      tags:
+      - teams
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+  /api/teams/{id}/:
+    get:
+      operationId: teams_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this team.
+        required: true
+      tags:
+      - teams
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+    put:
+      operationId: teams_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this team.
+        required: true
+      tags:
+      - teams
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+    patch:
+      operationId: teams_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this team.
+        required: true
+      tags:
+      - teams
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTeamRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTeamRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTeamRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Team'
+          description: ''
+  /api/users/:
+    get:
+      operationId: users_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
+    post:
+      operationId: users_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/users/{id}/:
+    get:
+      operationId: users_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: users_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: users_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this user.
+        required: true
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+components:
+  schemas:
+    Access:
+      type: object
+      properties:
+        access:
+          type: string
+      required:
+      - access
+    AggregationEnum:
+      enum:
+      - count
+      - sum
+      - average
+      - minimum
+      - maximum
+      - distinct
+      type: string
+      description: |-
+        * `count` - count
+        * `sum` - sum
+        * `average` - average
+        * `minimum` - minimum
+        * `maximum` - maximum
+        * `distinct` - distinct
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+        read:
+          type: boolean
+      required:
+      - created_at
+      - id
+      - key
+      - message
+    AlertRequest:
+      type: object
+      properties:
+        read:
+          type: boolean
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        size:
+          type: integer
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - created_at
+      - id
+      - name
+      - size
+    AttachmentRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          writeOnly: true
+      required:
+      - file
+    BlankEnum:
+      enum:
+      - ''
+    Board:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Widget'
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+        owner_name:
+          type: string
+          readOnly: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        can_manage:
+          type: boolean
+          readOnly: true
+        can_delete:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 140
+        description:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        published:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        owner:
+          type: integer
+          readOnly: true
+      required:
+      - can_delete
+      - can_edit
+      - can_manage
+      - created_at
+      - id
+      - name
+      - owner
+      - owner_name
+      - updated_at
+    BoardRequest:
+      type: object
+      properties:
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/WidgetRequest'
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantRequest'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        description:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        published:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - name
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - body
+      - created_at
+      - id
+    CommentRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+      required:
+      - body
+    Detail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        labels:
+          type: array
+          items:
+            type: string
+            maxLength: 48
+          maxItems: 40
+        reporter_name:
+          type: string
+          readOnly: true
+        assignee_name:
+          type: string
+          readOnly: true
+          nullable: true
+        project_name:
+          type: string
+          readOnly: true
+        rights:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+          readOnly: true
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+          readOnly: true
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+          readOnly: true
+        links:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 240
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        status:
+          $ref: '#/components/schemas/IssueStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        environment:
+          type: string
+          maxLength: 200
+        steps:
+          type: string
+        expected_result:
+          type: string
+        actual_result:
+          type: string
+        affected_version:
+          type: string
+          maxLength: 80
+        fixed_version:
+          type: string
+          maxLength: 80
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        first_response_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        project:
+          type: string
+          format: uuid
+        reporter:
+          type: integer
+          readOnly: true
+        assignee:
+          type: integer
+          nullable: true
+      required:
+      - assignee_name
+      - attachments
+      - comments
+      - created_at
+      - first_response_at
+      - history
+      - id
+      - key
+      - links
+      - project
+      - project_name
+      - reporter
+      - reporter_name
+      - resolved_at
+      - rights
+      - title
+      - updated_at
+    Entry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor:
+          type: string
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        action:
+          type: string
+          maxLength: 80
+        target:
+          type: string
+          maxLength: 200
+        target_id:
+          type: string
+          maxLength: 64
+        project_id:
+          type: string
+          format: uuid
+          nullable: true
+        dashboard_id:
+          type: string
+          format: uuid
+          nullable: true
+        before: {}
+        after: {}
+        user:
+          type: integer
+          nullable: true
+      required:
+      - action
+      - actor
+      - created_at
+      - id
+      - target
+      - target_id
+      - updated_at
+    Filters:
+      type: object
+      properties:
+        project:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/IssueStatus'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        reporter:
+          type: integer
+          minimum: 1
+        assignee:
+          type: integer
+          minimum: 1
+    FiltersRequest:
+      type: object
+      properties:
+        project:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/IssueStatus'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        reporter:
+          type: integer
+          minimum: 1
+        assignee:
+          type: integer
+          minimum: 1
+    Grant:
+      type: object
+      properties:
+        user:
+          type: integer
+        edit:
+          type: boolean
+      required:
+      - user
+    GrantRequest:
+      type: object
+      properties:
+        user:
+          type: integer
+        edit:
+          type: boolean
+      required:
+      - user
+    Group:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+      required:
+      - id
+      - name
+    GroupEnum:
+      enum:
+      - status
+      - severity
+      - priority
+      - type
+      - project
+      - assignee
+      - reporter
+      - created_day
+      - resolved_day
+      type: string
+      description: "* `` - \n* `status` - status\n* `severity` - severity\n* `priority`
+        - priority\n* `type` - type\n* `project` - project\n* `assignee` - assignee\n*
+        `reporter` - reporter\n* `created_day` - created_day\n* `resolved_day` - resolved_day"
+    GroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+      required:
+      - name
+    History:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        action:
+          type: string
+          maxLength: 64
+        before: {}
+        after: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - author
+      - created_at
+      - id
+    Issue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        labels:
+          type: array
+          items:
+            type: string
+            maxLength: 48
+          maxItems: 40
+        reporter_name:
+          type: string
+          readOnly: true
+        assignee_name:
+          type: string
+          readOnly: true
+          nullable: true
+        project_name:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        key:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          maxLength: 240
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        status:
+          $ref: '#/components/schemas/IssueStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        environment:
+          type: string
+          maxLength: 200
+        steps:
+          type: string
+        expected_result:
+          type: string
+        actual_result:
+          type: string
+        affected_version:
+          type: string
+          maxLength: 80
+        fixed_version:
+          type: string
+          maxLength: 80
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        resolved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        first_response_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        project:
+          type: string
+          format: uuid
+        reporter:
+          type: integer
+          readOnly: true
+        assignee:
+          type: integer
+          nullable: true
+      required:
+      - assignee_name
+      - created_at
+      - first_response_at
+      - id
+      - key
+      - project
+      - project_name
+      - reporter
+      - reporter_name
+      - resolved_at
+      - title
+      - updated_at
+    IssueRequest:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 48
+          maxItems: 40
+        title:
+          type: string
+          minLength: 1
+          maxLength: 240
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        status:
+          $ref: '#/components/schemas/IssueStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        environment:
+          type: string
+          maxLength: 200
+        steps:
+          type: string
+        expected_result:
+          type: string
+        actual_result:
+          type: string
+        affected_version:
+          type: string
+          maxLength: 80
+        fixed_version:
+          type: string
+          maxLength: 80
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        project:
+          type: string
+          format: uuid
+        assignee:
+          type: integer
+          nullable: true
+      required:
+      - project
+      - title
+    IssueStatus:
+      enum:
+      - Open
+      - In Progress
+      - In Review
+      - Resolved
+      - Closed
+      - Reopened
+      - Rejected
+      type: string
+      description: |-
+        * `Open` - Open
+        * `In Progress` - In Progress
+        * `In Review` - In Review
+        * `Resolved` - Resolved
+        * `Closed` - Closed
+        * `Reopened` - Reopened
+        * `Rejected` - Rejected
+    Link:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 30
+        kind:
+          $ref: '#/components/schemas/LinkKindEnum'
+      required:
+      - key
+      - kind
+    LinkKindEnum:
+      enum:
+      - Blocks
+      - Duplicates
+      - Relates to
+      - Is blocked by
+      - Is duplicated by
+      type: string
+      description: |-
+        * `Blocks` - Blocks
+        * `Duplicates` - Duplicates
+        * `Relates to` - Relates to
+        * `Is blocked by` - Is blocked by
+        * `Is duplicated by` - Is duplicated by
+    LinkRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 30
+        kind:
+          $ref: '#/components/schemas/LinkKindEnum'
+      required:
+      - key
+      - kind
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: integer
+        name:
+          type: string
+          readOnly: true
+        role:
+          type: string
+          format: uuid
+        role_name:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - name
+      - role
+      - role_name
+      - user
+    MemberRequest:
+      type: object
+      properties:
+        user:
+          type: integer
+        role:
+          type: string
+          format: uuid
+      required:
+      - role
+      - user
+    MetricEnum:
+      enum:
+      - issues
+      - assignee
+      - reporter
+      - project
+      - resolution_hours
+      - response_hours
+      - resolved_percent
+      type: string
+      description: |-
+        * `issues` - issues
+        * `assignee` - assignee
+        * `reporter` - reporter
+        * `project` - project
+        * `resolution_hours` - resolution_hours
+        * `response_hours` - response_hours
+        * `resolved_percent` - resolved_percent
+    PaginatedAlertList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+    PaginatedBoardList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Board'
+    PaginatedEntryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+    PaginatedGroupList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+    PaginatedIssueList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+    PaginatedProjectList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+    PaginatedRoleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+    PaginatedTeamList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Team'
+    PaginatedUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    Participant:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        username:
+          type: string
+      required:
+      - id
+      - name
+      - username
+    PatchedAlertRequest:
+      type: object
+      properties:
+        read:
+          type: boolean
+    PatchedBoardRequest:
+      type: object
+      properties:
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/WidgetRequest'
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrantRequest'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        description:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        published:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+    PatchedGroupRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+    PatchedIssueRequest:
+      type: object
+      properties:
+        labels:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 48
+          maxItems: 40
+        title:
+          type: string
+          minLength: 1
+          maxLength: 240
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        status:
+          $ref: '#/components/schemas/IssueStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        environment:
+          type: string
+          maxLength: 200
+        steps:
+          type: string
+        expected_result:
+          type: string
+        actual_result:
+          type: string
+        affected_version:
+          type: string
+          maxLength: 80
+        fixed_version:
+          type: string
+          maxLength: 80
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        project:
+          type: string
+          format: uuid
+        assignee:
+          type: integer
+          nullable: true
+    PatchedProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        image:
+          type: string
+          format: binary
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+    PatchedProjectRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 12
+        name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        description:
+          type: string
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        owner:
+          type: integer
+    PatchedRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+    PatchedTeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    PatchedUserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        image:
+          type: string
+          format: binary
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+        roles:
+          type: array
+          items:
+            type: string
+            format: uuid
+        teams:
+          type: array
+          items:
+            type: string
+            format: uuid
+        groups:
+          type: array
+          items:
+            type: integer
+          description: The groups this user belongs to. A user will get all permissions
+            granted to each of their groups.
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+    Point:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: number
+          format: double
+      required:
+      - name
+      - value
+    PriorityEnum:
+      enum:
+      - Lowest
+      - Low
+      - Medium
+      - High
+      - Highest
+      type: string
+      description: |-
+        * `Lowest` - Lowest
+        * `Low` - Low
+        * `Medium` - Medium
+        * `High` - High
+        * `Highest` - Highest
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        full_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        image:
+          type: string
+          nullable: true
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+        rights:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: Superuser status
+          description: Designates that this user has all permissions without explicitly
+            assigning them.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - date_joined
+      - email
+      - full_name
+      - id
+      - is_superuser
+      - last_login
+      - rights
+      - username
+    ProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        image:
+          type: string
+          format: binary
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+      required:
+      - email
+      - full_name
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        owner_name:
+          type: string
+          readOnly: true
+        rights:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        key:
+          type: string
+          maxLength: 12
+        name:
+          type: string
+          maxLength: 140
+        description:
+          type: string
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        owner:
+          type: integer
+      required:
+      - created_at
+      - id
+      - key
+      - name
+      - owner_name
+      - rights
+      - updated_at
+    ProjectRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 12
+        name:
+          type: string
+          minLength: 1
+          maxLength: 140
+        description:
+          type: string
+        start_date:
+          type: string
+          format: date
+          nullable: true
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        owner:
+          type: integer
+      required:
+      - key
+      - name
+    ProjectStatus:
+      enum:
+      - Planned
+      - Active
+      - On hold
+      - Completed
+      - Archived
+      type: string
+      description: |-
+        * `Planned` - Planned
+        * `Active` - Active
+        * `On hold` - On hold
+        * `Completed` - Completed
+        * `Archived` - Archived
+    ResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: integer
+        token:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - password
+      - token
+      - uid
+    ResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        permissions:
+          type: array
+          items:
+            type: string
+        system:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - name
+      - system
+    RoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - name
+    SeverityEnum:
+      enum:
+      - Critical
+      - Major
+      - Moderate
+      - Minor
+      - Trivial
+      type: string
+      description: |-
+        * `Critical` - Critical
+        * `Major` - Major
+        * `Moderate` - Moderate
+        * `Minor` - Minor
+        * `Trivial` - Trivial
+    SortEnum:
+      enum:
+      - name
+      - ascending
+      - descending
+      type: string
+      description: |-
+        * `name` - name
+        * `ascending` - ascending
+        * `descending` - descending
+    SourceEnum:
+      enum:
+      - issues
+      - bugs
+      type: string
+      description: |-
+        * `issues` - issues
+        * `bugs` - bugs
+    Team:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - id
+      - name
+    TeamRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - name
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TypeEnum:
+      enum:
+      - Bug
+      - Task
+      - Improvement
+      - Feature Request
+      type: string
+      description: |-
+        * `Bug` - Bug
+        * `Task` - Task
+        * `Improvement` - Improvement
+        * `Feature Request` - Feature Request
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        full_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        image:
+          type: string
+          nullable: true
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+        is_superuser:
+          type: boolean
+          readOnly: true
+          title: Superuser status
+          description: Designates that this user has all permissions without explicitly
+            assigning them.
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        last_login:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        roles:
+          type: array
+          items:
+            type: string
+            format: uuid
+        teams:
+          type: array
+          items:
+            type: string
+            format: uuid
+        groups:
+          type: array
+          items:
+            type: integer
+          description: The groups this user belongs to. A user will get all permissions
+            granted to each of their groups.
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+      required:
+      - date_joined
+      - email
+      - full_name
+      - id
+      - is_superuser
+      - last_login
+      - username
+    UserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        image:
+          type: string
+          format: binary
+        job_title:
+          type: string
+          maxLength: 100
+        department:
+          type: string
+          maxLength: 100
+        roles:
+          type: array
+          items:
+            type: string
+            format: uuid
+        teams:
+          type: array
+          items:
+            type: string
+            format: uuid
+        groups:
+          type: array
+          items:
+            type: integer
+          description: The groups this user belongs to. A user will get all permissions
+            granted to each of their groups.
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - full_name
+      - username
+    VisibilityEnum:
+      enum:
+      - Private
+      - Shared
+      - Workspace
+      type: string
+      description: |-
+        * `Private` - Private
+        * `Shared` - Shared
+        * `Workspace` - Workspace
+    Widget:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 130
+        description:
+          type: string
+        kind:
+          $ref: '#/components/schemas/WidgetKindEnum'
+        config:
+          $ref: '#/components/schemas/WidgetQuery'
+        x:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        y:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        w:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        h:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - config
+      - h
+      - id
+      - kind
+      - title
+      - w
+      - x
+      - y
+    WidgetKindEnum:
+      enum:
+      - KPI
+      - Bar
+      - Horizontal bar
+      - Line
+      - Area
+      - Pie
+      - Donut
+      - Table
+      - Number
+      - Markdown
+      - Progress
+      type: string
+      description: |-
+        * `KPI` - KPI
+        * `Bar` - Bar
+        * `Horizontal bar` - Horizontal bar
+        * `Line` - Line
+        * `Area` - Area
+        * `Pie` - Pie
+        * `Donut` - Donut
+        * `Table` - Table
+        * `Number` - Number
+        * `Markdown` - Markdown
+        * `Progress` - Progress
+    WidgetQuery:
+      type: object
+      properties:
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          default: issues
+        metric:
+          allOf:
+          - $ref: '#/components/schemas/MetricEnum'
+          default: issues
+        aggregation:
+          allOf:
+          - $ref: '#/components/schemas/AggregationEnum'
+          default: count
+        group:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/GroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort:
+          allOf:
+          - $ref: '#/components/schemas/SortEnum'
+          default: name
+        filters:
+          $ref: '#/components/schemas/Filters'
+        scope:
+          $ref: '#/components/schemas/Filters'
+    WidgetQueryRequest:
+      type: object
+      properties:
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          default: issues
+        metric:
+          allOf:
+          - $ref: '#/components/schemas/MetricEnum'
+          default: issues
+        aggregation:
+          allOf:
+          - $ref: '#/components/schemas/AggregationEnum'
+          default: count
+        group:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/GroupEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort:
+          allOf:
+          - $ref: '#/components/schemas/SortEnum'
+          default: name
+        filters:
+          $ref: '#/components/schemas/FiltersRequest'
+        scope:
+          $ref: '#/components/schemas/FiltersRequest'
+    WidgetRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 130
+        description:
+          type: string
+        kind:
+          $ref: '#/components/schemas/WidgetKindEnum'
+        config:
+          $ref: '#/components/schemas/WidgetQueryRequest'
+        x:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        y:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        w:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        h:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - config
+      - h
+      - kind
+      - title
+      - w
+      - x
+      - y
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
