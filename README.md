@@ -20,6 +20,13 @@ Open [Defectra](http://localhost:8080) or [Swagger UI](http://localhost:8080/api
 
 For an existing local environment, set `APP_URL=http://localhost:8080`, supply `POSTGRES_PASSWORD` and keep `COOKIE_SECURE=0` for local HTTP. The Compose database is independent of databases running directly on the host.
 
+If port 8080 is busy, add these lines to `.env` and open [Defectra on port 8081](http://localhost:8081). The API in Docker uses `DOCKER_APP_URL` for password reset links. Native development still uses `APP_URL`.
+
+```dotenv
+DOCKER_WEB_PORT=8081
+DOCKER_APP_URL=http://localhost:${DOCKER_WEB_PORT}
+```
+
 ## Native development
 
 Use Python 3.12, PostgreSQL 17 and a modern Node release with npm. The container targets Node 24. Local verification used Node 26. Create a dedicated database role and database with your local PostgreSQL administrator. The Django test runner also needs permission to create a test database.
@@ -84,4 +91,5 @@ The MVP uses synchronous mail delivery, database aggregation and in-app assignme
 
 - See [the API guide](docs/API.md), [generated OpenAPI](docs/openapi.yaml), [phase ledger](TODO.md) and [test and release notes](docs/VERIFICATION.md).
 - For dependency updates, edit `backend/requirements.in`, resolve in a fresh virtual environment and regenerate the pinned `backend/requirements.txt`. Commit the npm lockfile with frontend dependency changes.
+- The Dockerfiles pin Python, Node and nginx by digest. Refresh the digests when updating base images, then run the [Compose checks](docs/VERIFICATION.md#docker-compose).
 - Before hosting, supply separate production secrets, turn off debug, configure trusted hosts, HTTPS, secure cookies, a real mail backend, backups, upload policy and operational monitoring. The supplied Compose configuration is for local HTTP. Review the release checklist before exposing it.

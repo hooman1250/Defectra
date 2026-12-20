@@ -73,7 +73,8 @@ Verified 20 PostgreSQL tests, 2 frontend tests and 5 Chrome workflows against th
 
 ## Remaining validation and future work
 
-- [ ] Run Docker Compose builds, migration startup, volume persistence and nginx checks on a Docker host. This machine lacks Docker and Compose.
+- [x] Verify Compose startup, migrations, backend tests and nginx routing on a Docker host.
+- [ ] Verify PostgreSQL and upload persistence across container recreation.
 - [ ] Configure production secrets, hostnames, TLS, SMTP and shared rate limits. Exercise external reset delivery. Verify backups, restore and file scanning before public use.
 - [ ] Test accessibility with screen readers, keyboard grid positioning and additional browsers. Load-test large issue histories and directories.
 - [ ] Consider configurable transitions, granular issue exceptions, notification preferences, saved filter presets, and asynchronous report scheduling in later iterations.

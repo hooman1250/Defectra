@@ -14,7 +14,7 @@ Verified locally on 20 December 2026 on macOS arm64 with Python 3.12.16, Django 
 | Migration drift and lint | PASS | No pending model changes. Ruff and pip check passed. |
 | API contract | PASS | drf-spectacular validated 40 paths with zero errors and zero warnings |
 | Django deployment checks | PASS with simulated HTTPS settings | Debug off, secure cookies, SSL redirect and one year HSTS including subdomains and preload enabled for the check only |
-| Docker deployment | BLOCKED | No Docker or Compose executable. Parsed YAML, verified all three services and both Dockerfile paths. Container builds, service startup and nginx routing remain untested. |
+| Local Docker Compose | PASS | PostgreSQL and the API passed health checks. Migrations were current, all 20 backend tests passed in Docker, and nginx served the homepage and API docs on port 8081. |
 | Production delivery | NOT RUN | No public deployment, SMTP server, external object storage, production TLS endpoint, penetration test or load test |
 | Accessibility | PARTIAL | Keyboard global search, named controls, native dialogs, reduced motion CSS and responsive Chrome runs. No screen-reader or full WCAG audit. |
 
@@ -77,7 +77,22 @@ kill "$web_pid" "$api_pid"
 unset POSTGRES_DB DEBUG COOKIE_SECURE E2E_PASSWORD E2E_URL
 ```
 
-The fixture loader requires both DEBUG and the database suffix. It creates a browser test account and 96 issues on first use. The suite adds further records. Screenshots are written to the ignored .local directory. In Docker, after installing the CLI and starting the engine, validate the configuration with `docker compose config --quiet`, bring up the services as described in the README and rerun the backend tests with `docker compose exec api python manage.py test`.
+The fixture loader requires both DEBUG and the database suffix. It creates a browser test account and 96 issues on first use. The suite adds further records. Screenshots are written to the ignored .local directory.
+
+### Docker Compose
+
+With `.env` configured as in the README, verify that the non-root API user can read the source and write uploads even when the host checkout has owner-only permissions. Check both nginx routes on the published port.
+
+```sh
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose exec -T api sh -ec 'test "$(id -u)" != 0 && test -r manage.py && test -w media'
+docker compose exec -T api python manage.py migrate --check
+docker compose exec -T api python manage.py test
+web_url="http://$(docker compose port web 8080)"
+curl -fsS -o /dev/null "$web_url/"
+curl -fsS -o /dev/null "$web_url/api/docs/"
+```
 
 ## Release checklist
 
